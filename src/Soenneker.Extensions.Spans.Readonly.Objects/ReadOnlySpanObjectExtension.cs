@@ -13,7 +13,7 @@ public static class ReadOnlySpanObjectExtension
     /// Converts a span of objects to an array of their corresponding types.
     /// </summary>
     /// <returns>Converts a span of objects to an array of their corresponding types.</returns>
-    [Pure]
+    [Pure, MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Type[] ToTypes(this ReadOnlySpan<object> objects)
     {
         int length = objects.Length;
@@ -24,7 +24,10 @@ public static class ReadOnlySpanObjectExtension
         if (length == 1)
             return [objects[0].GetType()];
 
-        Type[] result = GC.AllocateUninitializedArray<Type>(length);
+        if (length == 2)
+            return [objects[0].GetType(), objects[1].GetType()];
+
+        var result = new Type[length];
 
         for (var i = 0; i < length; i++)
             result[i] = objects[i].GetType();
